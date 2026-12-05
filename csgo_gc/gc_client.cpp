@@ -633,9 +633,9 @@ void ClientGC::IncrementKillCountAttribute(GCMessageRead &messageRead)
         return;
     }
 
-    assert(message.event_type() == 0);
-
-    InventoryChangeMessages messages = m_inventory.IncrementKillCountAttribute(message.item_id(), message.amount());
+    // event type 0 is kills, other types (e.g. mvps for music kits) are counted the same way
+    InventoryChangeMessages messages = m_inventory.IncrementKillCountAttribute(
+        message.item_id(), message.amount(), message.event_type());
     SendInventoryChangeMessages(messages);
 }
 

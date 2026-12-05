@@ -44,7 +44,7 @@ public:
     InventoryChangeMessages UnlockCrate(uint64_t crateId, uint64_t keyId);
     InventoryChangeMessages ApplySticker(const CMsgApplySticker &message);
     InventoryChangeMessages ScrapeSticker(const CMsgApplySticker &message);
-    InventoryChangeMessages IncrementKillCountAttribute(uint64_t itemId, uint32_t amount);
+    InventoryChangeMessages IncrementKillCountAttribute(uint64_t itemId, uint32_t amount, uint32_t eventType = 0);
     InventoryChangeMessages NameItem(uint64_t nameTagId, uint64_t itemId, std::string_view name);
     InventoryChangeMessages NameBaseItem(uint64_t nameTagId, uint32_t defIndex, std::string_view name);
     InventoryChangeMessages RemoveItemName(uint64_t itemId);
