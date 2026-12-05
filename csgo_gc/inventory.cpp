@@ -689,6 +689,7 @@ InventoryChangeMessages Inventory::UnlockCrate(uint64_t crateId, uint64_t keyId)
         SouvenirOpening souvenirOpening{ m_itemSchema };
         if (!souvenirOpening.OpenPackage(*crate, temp))
         {
+            Platform::Print("Souvenir package {} (def {}) failed to open\n", crateId, FromEnum(crate->DefIndex()));
             assert(false);
             return {};
         }
@@ -699,6 +700,7 @@ InventoryChangeMessages Inventory::UnlockCrate(uint64_t crateId, uint64_t keyId)
         CaseOpening caseOpening{ m_itemSchema };
         if (!caseOpening.SelectItemFromCrate(crate->DefIndex(), temp))
         {
+            Platform::Print("Crate {} (def {}) failed to open\n", crateId, FromEnum(crate->DefIndex()));
             assert(false);
             return {};
         }

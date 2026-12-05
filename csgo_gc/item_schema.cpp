@@ -303,21 +303,39 @@ const LootList *ItemSchema::GetCrateLootList(ItemDefIndex crateDefIndex) const
         return nullptr;
     }
 
-    uint32_t supplyCrateSeries = SupplyCrateSeriesFromItemInfo(itemSearch->second);
-    if (!supplyCrateSeries)
+    const ItemInfo &info = itemSearch->second;
+
+    uint32_t supplyCrateSeries = SupplyCrateSeriesFromItemInfo(info);
+    if (supplyCrateSeries)
     {
-        assert(false);
-        return nullptr;
+        auto lootListSearch = m_revolvingLootLists.find(supplyCrateSeries);
+        if (lootListSearch != m_revolvingLootLists.end())
+        {
+            return &lootListSearch->second;
+        }
     }
 
-    auto lootListSearch = m_revolvingLootLists.find(supplyCrateSeries);
-    if (lootListSearch == m_revolvingLootLists.end())
+    // old souvenir packages (dreamhack 2013, katowice 2014...) might not have a usable
+    // supply crate series, try finding the loot list by its name instead
+    for (const std::string *name : { &info.m_lootListName, &info.m_name })
     {
-        assert(false);
-        return nullptr;
+        if (name->empty())
+        {
+            continue;
+        }
+
+        auto it = m_lootLists.find(*name);
+        if (it != m_lootLists.end())
+        {
+            return &it->second;
+        }
     }
 
-    return &lootListSearch->second;
+    Platform::Print("No loot list for crate {} ({}), series {}\n",
+        FromEnum(crateDefIndex), info.m_name, supplyCrateSeries);
+
+    assert(false);
+    return nullptr;
 }
 
 uint32_t ItemSchema::GetCrateSupplyCrateSeries(ItemDefIndex crateDefIndex) const

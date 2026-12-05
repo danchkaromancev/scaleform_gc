@@ -340,11 +340,21 @@ bool SouvenirOpening::ApplyTournamentStickers(ItemDesc &desc,
         return true;
     }
 
-    if (stickerSlotCount > MaxStickerSlots || kits.size() > stickerSlotCount)
+    if (stickerSlotCount == 0)
     {
-        Platform::Print("SouvenirOpening: item def {} has {} sticker slots for {} stickers\n",
+        // schema didn't tell us, all weapons have at least 4 slots
+        Platform::Print("SouvenirOpening: no sticker slot info for item def {}, assuming 4\n",
+            FromEnum(desc.defIndex));
+        stickerSlotCount = 4;
+    }
+
+    stickerSlotCount = std::min(stickerSlotCount, MaxStickerSlots);
+
+    if (kits.size() > stickerSlotCount)
+    {
+        Platform::Print("SouvenirOpening: item def {} has {} sticker slots for {} stickers, dropping extras\n",
             FromEnum(desc.defIndex), stickerSlotCount, kits.size());
-        return false;
+        kits.resize(stickerSlotCount);
     }
 
     // shuffle all valid slots and use the first N, this gives a uniform
