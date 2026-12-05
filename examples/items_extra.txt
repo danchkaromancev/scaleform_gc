@@ -34,6 +34,34 @@
 			"bundle_tool_stattrak_swap_2"		"1"
 		}
 	}
+	// souvenir packages missing from the public item schema (placeholder contents: dust collection)
+	"client_loot_lists"
+	{
+		"crate_dhw13_promo"
+		{
+			"[hy_desert]weapon_m4a1"		"1"
+			"[sp_palm]weapon_scar20"		"1"
+			"[sp_zebracam]weapon_ak47"		"1"
+			"[hy_copperhead]weapon_aug"		"1"
+			"[sp_snake]weapon_awp"		"1"
+			"[aq_copper]weapon_sawedoff"		"1"
+			"[aa_flames]weapon_deagle"		"1"
+			"[am_scorpion_p2000]weapon_hkp2000"		"1"
+			"[aq_brass]weapon_glock"		"1"
+		}
+		"crate_ems14_promo"
+		{
+			"[hy_desert]weapon_m4a1"		"1"
+			"[sp_palm]weapon_scar20"		"1"
+			"[sp_zebracam]weapon_ak47"		"1"
+			"[hy_copperhead]weapon_aug"		"1"
+			"[sp_snake]weapon_awp"		"1"
+			"[aq_copper]weapon_sawedoff"		"1"
+			"[aa_flames]weapon_deagle"		"1"
+			"[am_scorpion_p2000]weapon_hkp2000"		"1"
+			"[aq_brass]weapon_glock"		"1"
+		}
+	}
 	"client_loot_lists"
 	{
 		"unusual_revolving_list"
