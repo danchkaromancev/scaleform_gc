@@ -22,6 +22,9 @@ struct SteamNetworkingIdentity;
 #include <proxy/steamproxy.h>
 #include "steampipecontext.h"
 
+// game version string passed to the gameserver init
+static constexpr const char *GAME_VERSION = "1.34.6.1";
+
 // glue for the old interfaces below...
 class ISteamMasterServerUpdater;
 class ISteamUnifiedMessages;
@@ -358,13 +361,13 @@ static bool InitializeSteamAPI(void *steamApi, bool dedicated)
         auto newInit = reinterpret_cast<NewInit_t>(Platform::GetSymbol(steamApi, "SteamInternal_GameServer_Init"));
         if (newInit)
         {
-            return newInit(0, 0, 0, STEAMGAMESERVER_QUERY_PORT_SHARED, eServerModeNoAuthentication, "1.38.7.9");
+            return newInit(0, 0, 0, STEAMGAMESERVER_QUERY_PORT_SHARED, eServerModeNoAuthentication, GAME_VERSION);
         }
 
         auto oldInit = reinterpret_cast<OldInit_t>(Platform::GetSymbol(steamApi, "SteamGameServer_Init"));
         if (oldInit)
         {
-            return oldInit(0, 0, 0, STEAMGAMESERVER_QUERY_PORT_SHARED, eServerModeNoAuthentication, "1.38.7.9");
+            return oldInit(0, 0, 0, STEAMGAMESERVER_QUERY_PORT_SHARED, eServerModeNoAuthentication, GAME_VERSION);
         }
 
         Platform::Error("Could not get SteamGameServer_Init");
