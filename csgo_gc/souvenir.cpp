@@ -259,13 +259,50 @@ bool SouvenirOpening::OpenPackage(const Item &package, ItemDesc &desc)
         }
     };
 
+    SouvenirFormat format = SouvenirFormatForEvent(eventId);
+
+    // packages in items_game only carry the event id, valve's gc picked the match
+    // (teams, mvp) for every package it dropped. we have no matches, so pick them randomly
+    if (format == SouvenirFormat::FoilTeams || format == SouvenirFormat::GoldTeams
+        || format == SouvenirFormat::GoldMvp || format == SouvenirFormat::GoldMap)
+    {
+        if (!team0Id || !team1Id)
+        {
+            std::vector<uint32_t> teamIds;
+            m_itemSchema.GetTournamentTeamIds(eventId, teamIds);
+
+            // teams that were given by the package stay as they are
+            std::erase_if(teamIds, [&](uint32_t id) { return id == team0Id || id == team1Id; });
+
+            if (!team0Id && !teamIds.empty())
+            {
+                team0Id = Random::Select(teamIds);
+                std::erase(teamIds, team0Id);
+            }
+
+            if (!team1Id && !teamIds.empty())
+            {
+                team1Id = Random::Select(teamIds);
+            }
+        }
+
+        if (format == SouvenirFormat::GoldMvp && !mvpId)
+        {
+            std::vector<uint32_t> playerIds;
+            m_itemSchema.GetTournamentPlayerIds(eventId, playerIds);
+
+            if (!playerIds.empty())
+            {
+                mvpId = Random::Select(playerIds);
+            }
+        }
+    }
+
     addAttribute(AttributeDefIndex::TournamentEventId, eventId);
     addAttribute(AttributeDefIndex::TournamentEventStageId, stageId);
     addAttribute(AttributeDefIndex::TournamentEventTeam0Id, team0Id);
     addAttribute(AttributeDefIndex::TournamentEventTeam1Id, team1Id);
     addAttribute(AttributeDefIndex::TournamentMvpAccountId, mvpId);
-
-    SouvenirFormat format = SouvenirFormatForEvent(eventId);
     if (eventId && format == SouvenirFormat::Unknown)
     {
         Platform::Print("SouvenirOpening: unsupported tournament event {}\n", eventId);
@@ -303,12 +340,27 @@ bool SouvenirOpening::OpenPackage(const Item &package, ItemDesc &desc)
         }
     }
 
-    const uint32_t stickerKits[4] = {
+    uint32_t stickerKits[4] = {
         eventKit ? eventKit->m_defIndex : 0,
         team0Kit ? team0Kit->m_defIndex : 0,
         team1Kit ? team1Kit->m_defIndex : 0,
         fourthKit ? fourthKit->m_defIndex : 0,
     };
+
+    if (format == SouvenirFormat::EventOnly)
+    {
+        // dreamhack 2013 has no teams/maps, fill all 4 slots with different event
+        // stickers (as many as the schema has)
+        std::vector<const StickerKitInfo *> eventKits;
+        m_itemSchema.GetTournamentStickerKits(TournamentStickerRole::Event, eventId, 0, eventKits);
+
+        for (size_t i = 0; i < 4 && !eventKits.empty(); i++)
+        {
+            size_t index = Random::Uint32(0, static_cast<uint32_t>(eventKits.size() - 1));
+            stickerKits[i] = eventKits[index]->m_defIndex;
+            eventKits.erase(eventKits.begin() + index);
+        }
+    }
 
     const ItemInfo *itemInfo = m_itemSchema.GetItemInfo(desc.defIndex);
     uint32_t stickerSlotCount = itemInfo ? itemInfo->m_stickerSlotCount : 0;
@@ -340,11 +392,12 @@ bool SouvenirOpening::ApplyTournamentStickers(ItemDesc &desc,
         return true;
     }
 
-    if (stickerSlotCount == 0)
+    if (stickerSlotCount < 4)
     {
-        // schema didn't tell us, all weapons have at least 4 slots
-        Platform::Print("SouvenirOpening: no sticker slot info for item def {}, assuming 4\n",
-            FromEnum(desc.defIndex));
+        // the schema count is unreliable on old builds (missing or incomplete "stickers"
+        // block), all souvenir weapons have at least 4 slots
+        Platform::Print("SouvenirOpening: sticker slot info for item def {} is {}, using 4\n",
+            FromEnum(desc.defIndex), stickerSlotCount);
         stickerSlotCount = 4;
     }
 

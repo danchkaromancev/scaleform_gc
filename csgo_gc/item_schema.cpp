@@ -501,6 +501,40 @@ void ItemSchema::GetTournamentStickerKits(TournamentStickerRole role, uint32_t e
     });
 }
 
+void ItemSchema::GetTournamentTeamIds(uint32_t eventId, std::vector<uint32_t> &ids) const
+{
+    ids.clear();
+
+    for (const auto &pair : m_stickerKitInfo)
+    {
+        const StickerKitInfo &kit = pair.second;
+        if (kit.m_tournamentEventId == eventId && kit.m_tournamentTeamId && !kit.m_tournamentPlayerId)
+        {
+            ids.push_back(kit.m_tournamentTeamId);
+        }
+    }
+
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+}
+
+void ItemSchema::GetTournamentPlayerIds(uint32_t eventId, std::vector<uint32_t> &ids) const
+{
+    ids.clear();
+
+    for (const auto &pair : m_stickerKitInfo)
+    {
+        const StickerKitInfo &kit = pair.second;
+        if (kit.m_tournamentEventId == eventId && kit.m_tournamentPlayerId)
+        {
+            ids.push_back(kit.m_tournamentPlayerId);
+        }
+    }
+
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+}
+
 const ItemSet *ItemSchema::ItemSetFromItemAndKit(ItemDefIndex item, uint32_t kit) const
 {
     auto it = m_itemToSet.find(ItemToSetKey(item, kit));

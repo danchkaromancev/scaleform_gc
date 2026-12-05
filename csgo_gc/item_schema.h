@@ -163,6 +163,10 @@ public:
     void GetTournamentStickerKits(TournamentStickerRole role, uint32_t eventId, uint32_t id,
         std::vector<const StickerKitInfo *> &kits) const;
 
+    // distinct team/player ids that have sticker kits for the given tournament event
+    void GetTournamentTeamIds(uint32_t eventId, std::vector<uint32_t> &ids) const;
+    void GetTournamentPlayerIds(uint32_t eventId, std::vector<uint32_t> &ids) const;
+
     const ItemSet *ItemSetFromItemAndKit(ItemDefIndex item, uint32_t kit) const;
 
     // FIXME: see about merging with ItemDescForLootListItem
