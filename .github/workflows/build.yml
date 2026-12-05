@@ -10,13 +10,20 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
 
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+
     strategy:
       matrix:
-        os: [windows-latest]
+        os: [ubuntu-latest, macos-15, windows-latest]
         build_type: [Release]
 
     steps:
     - uses: actions/checkout@v4
+
+    - if: matrix.os != 'windows-latest'
+      name: Run sccache-cache
+      uses: mozilla-actions/sccache-action@v0.0.9
 
     - name: Setup vcpkg
       uses: lukka/run-vcpkg@v11
@@ -41,11 +48,37 @@ jobs:
       with:
         path: |
           ${{ github.workspace }}/build/vcpkg_installed
+          ${{ github.workspace }}/build_ds/vcpkg_installed
         key: vcpkg-${{ matrix.os }}-${{ steps.runner-image.outputs.version }}-${{ steps.vcpkg-commit.outputs.sha }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'overlays/**') }}
         restore-keys: |
           vcpkg-${{ matrix.os }}-${{ steps.runner-image.outputs.version }}-${{ steps.vcpkg-commit.outputs.sha }}-
 
-    - name: Build Windows
+    - if: matrix.os == 'ubuntu-latest'
+      name: Dependencies
+      run: |
+        sudo dpkg --add-architecture i386
+        sudo apt-get update
+        sudo apt install --yes --no-install-recommends gcc-multilib g++-multilib
+
+    # ugh, should clean this up
+    - if: matrix.os == 'ubuntu-latest'
+      name: Build Linux
+      run: |
+        mkdir ${{ github.workspace }}/release
+        cmake -B ${{ github.workspace }}/build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -S ${{ github.workspace }} -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DOUTDIR=${{ github.workspace }}/release -DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-linux
+        cmake --build ${{ github.workspace }}/build --config ${{ matrix.build_type }} --target csgo csgo_gc
+        cmake -B ${{ github.workspace }}/build_ds -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -S ${{ github.workspace }} -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DCMAKE_C_FLAGS=-m32 -DCMAKE_CXX_FLAGS=-m32 -DCMAKE_ASM_FLAGS=-m32 -DOUTDIR=${{ github.workspace }}/release -DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x86-linux
+        cmake --build ${{ github.workspace }}/build_ds --config ${{ matrix.build_type }} --target srcds csgo_gc
+
+    - if: matrix.os == 'macos-15'
+      name: Build macOS
+      run: |
+        mkdir ${{ github.workspace }}/release
+        cmake -B ${{ github.workspace }}/build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -S ${{ github.workspace }} -DCMAKE_OSX_ARCHITECTURES=x86_64 -DFUNCHOOK_CPU=x86 -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DOUTDIR=${{ github.workspace }}/release -DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-osx
+        cmake --build ${{ github.workspace }}/build --config ${{ matrix.build_type }} --target csgo csgo_gc
+
+    - if: matrix.os == 'windows-latest'
+      name: Build Windows
       run: |
         mkdir ${{ github.workspace }}/release
         cmake -A Win32 -B ${{ github.workspace }}/build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -S ${{ github.workspace }} -DOUTDIR=${{ github.workspace }}/release -DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET:STRING=x86-windows-static
@@ -65,8 +98,12 @@ jobs:
         cp $GITHUB_WORKSPACE/examples/price_sheet.txt $GITHUB_WORKSPACE/release/csgo_gc/
         cp $GITHUB_WORKSPACE/examples/items_extra.txt $GITHUB_WORKSPACE/release/csgo_gc/
 
-        # licenses of dependencies installed via vcpkg
-        TRIPLET=x86-windows-static
+        # bullshit to get licenses of dependencies installed via vcpkg
+        case "${{ matrix.os }}" in
+          ubuntu-latest)  TRIPLET=x86-linux ;;
+          macos-15)       TRIPLET=x64-osx ;;
+          windows-latest) TRIPLET=x86-windows-static ;;
+        esac
         VCPKG_SHARE="$GITHUB_WORKSPACE/build/vcpkg_installed/$TRIPLET/share"
         for portdir in "$VCPKG_SHARE"/*/; do
           port=$(basename "$portdir")
@@ -75,7 +112,8 @@ jobs:
           fi
         done
 
-    - name: Zip artifacts
+    - name: Zip artifacts (Windows)
+      if: runner.os == 'Windows'
       shell: pwsh
       env:
         OUTNAME: csgo_gc-${{ matrix.os }}.zip
@@ -85,6 +123,13 @@ jobs:
         # include everything under release
         Compress-Archive -Path (Join-Path $env:GITHUB_WORKSPACE 'release\*') -DestinationPath $out -Force
         Get-ChildItem $out
+
+    - name: Zip artifacts (non-Windows)
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        OUTNAME="csgo_gc-${{ matrix.os }}.zip"
+        (cd release && zip -r "../${OUTNAME}" .)
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
