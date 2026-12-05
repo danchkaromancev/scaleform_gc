@@ -24,6 +24,7 @@ FetchContent_MakeAvailable(funchook)
 add_library(csgo_gc STATIC
     appid.cpp
     case_opening.cpp
+    souvenir.cpp
     config.cpp
     gc_client.cpp
     gc_message.cpp

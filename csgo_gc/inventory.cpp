@@ -7,6 +7,7 @@
 #include "inventory_modify.h"
 #include "keyvalue.h"
 #include "random.h"
+#include "souvenir.h"
 
 #include "base_gcmessages.pb.h"
 #include "cstrike15_gcmessages.pb.h"
@@ -677,14 +678,30 @@ InventoryChangeMessages Inventory::UnlockCrate(uint64_t crateId, uint64_t keyId)
         return {};
     }
 
-    // CASE OPENING
-    CaseOpening caseOpening{ m_itemSchema };
-
     ItemDesc temp;
-    if (!caseOpening.SelectItemFromCrate(crate->DefIndex(), temp))
+
+    // souvenir packages don't need a key and produce tournament items
+    const bool souvenir = m_itemSchema.IsSouvenirPackage(crate->DefIndex())
+        || crate->HasAttribute(AttributeDefIndex::TournamentEventId);
+
+    if (souvenir)
     {
-        assert(false);
-        return {};
+        SouvenirOpening souvenirOpening{ m_itemSchema };
+        if (!souvenirOpening.OpenPackage(*crate, temp))
+        {
+            assert(false);
+            return {};
+        }
+    }
+    else
+    {
+        // CASE OPENING
+        CaseOpening caseOpening{ m_itemSchema };
+        if (!caseOpening.SelectItemFromCrate(crate->DefIndex(), temp))
+        {
+            assert(false);
+            return {};
+        }
     }
 
     InventoryModify modify;
@@ -695,7 +712,11 @@ InventoryChangeMessages Inventory::UnlockCrate(uint64_t crateId, uint64_t keyId)
     {
         assert(keyId != itemId);
         DestroyItem(modify, crate);
-        DestroyItemById(modify, keyId);
+
+        if (!souvenir || keyId)
+        {
+            DestroyItemById(modify, keyId);
+        }
     }
 
     return FinishChanges(modify, k_EGCItemCustomizationNotification_UnlockCrate, { itemId });

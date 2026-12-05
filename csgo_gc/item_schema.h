@@ -35,6 +35,7 @@ public:
     bool m_isCoupon;
     bool m_isSelfOpeningPurchase;
     uint32_t m_storageIcon; // rio2022 caskets only...
+    uint32_t m_stickerSlotCount;
     std::string m_lootListName;
     bool m_willProduceStatTrak;
 
@@ -59,6 +60,19 @@ public:
 
     uint32_t m_defIndex;
     Rarity m_rarity;
+
+    // tournament stickers (souvenir packages)
+    std::string m_name;
+    uint32_t m_tournamentEventId;
+    uint32_t m_tournamentTeamId;
+    uint32_t m_tournamentPlayerId;
+};
+
+enum class TournamentStickerRole
+{
+    Event,
+    Team,
+    Player
 };
 
 class MusicDefinitionInfo
@@ -139,6 +153,15 @@ public:
         ItemOrigin origin,
         UnacknowledgedType unacknowledgedType,
         ItemDesc &desc) const;
+
+    // souvenir packages
+    const ItemInfo *GetItemInfo(ItemDefIndex defIndex) const;
+    const StickerKitInfo *FindStickerKitByName(std::string_view name) const;
+    bool IsSouvenirPackage(ItemDefIndex defIndex) const;
+
+    // id is the team or player id, ignored for the event role. results are sorted by def index
+    void GetTournamentStickerKits(TournamentStickerRole role, uint32_t eventId, uint32_t id,
+        std::vector<const StickerKitInfo *> &kits) const;
 
     const ItemSet *ItemSetFromItemAndKit(ItemDefIndex item, uint32_t kit) const;
 
