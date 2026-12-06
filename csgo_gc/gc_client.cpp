@@ -391,7 +391,7 @@ void ClientGC::BuildMatchmakingHello(CMsgGCCStrike15_v2_MatchmakingGC2ClientHell
     message.mutable_global_stats()->set_main_post_url("");
 
     // bullshit
-    message.mutable_global_stats()->set_required_appid_version(13461);
+    message.mutable_global_stats()->set_required_appid_version(13534);
     message.mutable_global_stats()->set_pricesheet_version(1680057676); // mikkotodo revisit
     message.mutable_global_stats()->set_twitch_streams_version(2);
 
@@ -399,7 +399,7 @@ void ClientGC::BuildMatchmakingHello(CMsgGCCStrike15_v2_MatchmakingGC2ClientHell
     message.mutable_global_stats()->set_active_tournament_eventid(20);
 
     message.mutable_global_stats()->set_active_survey_id(0);
-    message.mutable_global_stats()->set_required_appid_version2(13461); // csgo s2
+    message.mutable_global_stats()->set_required_appid_version2(13534); // csgo s2
 
     message.set_vac_banned(GetConfig().m_vacBanned);
 

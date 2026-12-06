@@ -23,7 +23,7 @@ struct SteamNetworkingIdentity;
 #include "steampipecontext.h"
 
 // game version string passed to the gameserver init
-static constexpr const char *GAME_VERSION = "1.34.6.1";
+static constexpr const char *GAME_VERSION = "1.35.3.4";
 
 // glue for the old interfaces below...
 class ISteamMasterServerUpdater;
