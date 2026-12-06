@@ -18,11 +18,16 @@ Missing inventory features are planned. Operation-related features are not curre
 
 ## Installation
 
-1. Download the required game build by running these commands in the Steam console (`steam://nav/console`):
+1. Download the required game build by running these commands in the Steam console (`steam://open/console`):
 
    ```bash
-   download_depot 730 731 8737391835735680762
-   download_depot 730 732 3074637962032475473
+   Client
+   download_depot 730 731 8557734092855680077
+   download_depot 730 732 8776882849998287945
+   
+   Dedicated Server
+   download_depot 730 731 8557734092855680077
+   download_depot 740 740 3186638747385351689
    ```
 
 2. Copy the contents of both downloaded depots (`steamapps/content/app_730/depot_731` and `depot_732`) into one folder.
