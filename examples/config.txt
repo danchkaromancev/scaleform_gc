@@ -9,6 +9,8 @@
 "cmd_friendly"	"0"
 "cmd_teaching"	"0"
 "cmd_leader"	"0"
+"player_level"	"1"
+"player_cur_xp"	"0"
 
 // these are the same weights valve uses
 "rarity_weights"
