@@ -103,6 +103,7 @@ ItemInfo::ItemInfo(ItemDefIndex defIndex)
     , m_isCoupon{ false }
     , m_isSelfOpeningPurchase{ false }
     , m_storageIcon{ 0 }
+    , m_stickerSlotCount{ 0 }
     , m_willProduceStatTrak{ false }
 {
     // RecursiveParseItem parses the rest
@@ -119,6 +120,10 @@ PaintKitInfo::PaintKitInfo(const KeyValue &key, float fallbackMinFloat, float fa
 StickerKitInfo::StickerKitInfo(const KeyValue &key)
     : m_defIndex{ FromString<uint32_t>(key.Name()) }
     , m_rarity{ Rarity::Common }
+    , m_name{ key.GetString("name") }
+    , m_tournamentEventId{ key.GetNumber<uint32_t>("tournament_event_id", 0) }
+    , m_tournamentTeamId{ key.GetNumber<uint32_t>("tournament_team_id", 0) }
+    , m_tournamentPlayerId{ key.GetNumber<uint32_t>("tournament_player_id", 0) }
 {
     std::string_view rarity = key.GetString("item_rarity");
     if (rarity.size())
@@ -298,21 +303,39 @@ const LootList *ItemSchema::GetCrateLootList(ItemDefIndex crateDefIndex) const
         return nullptr;
     }
 
-    uint32_t supplyCrateSeries = SupplyCrateSeriesFromItemInfo(itemSearch->second);
-    if (!supplyCrateSeries)
+    const ItemInfo &info = itemSearch->second;
+
+    uint32_t supplyCrateSeries = SupplyCrateSeriesFromItemInfo(info);
+    if (supplyCrateSeries)
     {
-        assert(false);
-        return nullptr;
+        auto lootListSearch = m_revolvingLootLists.find(supplyCrateSeries);
+        if (lootListSearch != m_revolvingLootLists.end())
+        {
+            return &lootListSearch->second;
+        }
     }
 
-    auto lootListSearch = m_revolvingLootLists.find(supplyCrateSeries);
-    if (lootListSearch == m_revolvingLootLists.end())
+    // old souvenir packages (dreamhack 2013, katowice 2014...) might not have a usable
+    // supply crate series, try finding the loot list by its name instead
+    for (const std::string *name : { &info.m_lootListName, &info.m_name })
     {
-        assert(false);
-        return nullptr;
+        if (name->empty())
+        {
+            continue;
+        }
+
+        auto it = m_lootLists.find(*name);
+        if (it != m_lootLists.end())
+        {
+            return &it->second;
+        }
     }
 
-    return &lootListSearch->second;
+    Platform::Print("No loot list for crate {} ({}), series {}\n",
+        FromEnum(crateDefIndex), info.m_name, supplyCrateSeries);
+
+    assert(false);
+    return nullptr;
 }
 
 uint32_t ItemSchema::GetCrateSupplyCrateSeries(ItemDefIndex crateDefIndex) const
@@ -417,6 +440,99 @@ bool ItemSchema::ItemDescForLootListItem(
     }
 
     return true;
+}
+
+const ItemInfo *ItemSchema::GetItemInfo(ItemDefIndex defIndex) const
+{
+    auto it = m_itemInfo.find(defIndex);
+    return (it != m_itemInfo.end()) ? &it->second : nullptr;
+}
+
+const StickerKitInfo *ItemSchema::FindStickerKitByName(std::string_view name) const
+{
+    auto it = m_stickerKitInfo.find(name);
+    return (it != m_stickerKitInfo.end()) ? &it->second : nullptr;
+}
+
+bool ItemSchema::IsSouvenirPackage(ItemDefIndex defIndex) const
+{
+    const ItemInfo *info = GetItemInfo(defIndex);
+    return info && GetAttributeInfo(*info, AttributeDefIndex::TournamentEventId) != nullptr;
+}
+
+void ItemSchema::GetTournamentStickerKits(TournamentStickerRole role, uint32_t eventId, uint32_t id,
+    std::vector<const StickerKitInfo *> &kits) const
+{
+    kits.clear();
+
+    for (const auto &pair : m_stickerKitInfo)
+    {
+        const StickerKitInfo &kit = pair.second;
+        if (kit.m_tournamentEventId != eventId)
+        {
+            continue;
+        }
+
+        bool match = false;
+        switch (role)
+        {
+        case TournamentStickerRole::Event:
+            match = !kit.m_tournamentTeamId && !kit.m_tournamentPlayerId;
+            break;
+
+        case TournamentStickerRole::Team:
+            match = kit.m_tournamentTeamId == id && !kit.m_tournamentPlayerId;
+            break;
+
+        case TournamentStickerRole::Player:
+            match = kit.m_tournamentPlayerId == id;
+            break;
+        }
+
+        if (match)
+        {
+            kits.push_back(&kit);
+        }
+    }
+
+    // unordered map, sort so the selection is deterministic
+    std::sort(kits.begin(), kits.end(), [](const StickerKitInfo *a, const StickerKitInfo *b) {
+        return a->m_defIndex < b->m_defIndex;
+    });
+}
+
+void ItemSchema::GetTournamentTeamIds(uint32_t eventId, std::vector<uint32_t> &ids) const
+{
+    ids.clear();
+
+    for (const auto &pair : m_stickerKitInfo)
+    {
+        const StickerKitInfo &kit = pair.second;
+        if (kit.m_tournamentEventId == eventId && kit.m_tournamentTeamId && !kit.m_tournamentPlayerId)
+        {
+            ids.push_back(kit.m_tournamentTeamId);
+        }
+    }
+
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+}
+
+void ItemSchema::GetTournamentPlayerIds(uint32_t eventId, std::vector<uint32_t> &ids) const
+{
+    ids.clear();
+
+    for (const auto &pair : m_stickerKitInfo)
+    {
+        const StickerKitInfo &kit = pair.second;
+        if (kit.m_tournamentEventId == eventId && kit.m_tournamentPlayerId)
+        {
+            ids.push_back(kit.m_tournamentPlayerId);
+        }
+    }
+
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
 }
 
 const ItemSet *ItemSchema::ItemSetFromItemAndKit(ItemDefIndex item, uint32_t kit) const
@@ -716,6 +832,12 @@ void ItemSchema::ParseItemRecursive(ItemInfo &info, const KeyValue &itemKey, con
     }
 
     info.m_willProduceStatTrak = itemKey.GetNumber("will_produce_stattrak", info.m_willProduceStatTrak);
+
+    const KeyValue *stickers = itemKey.GetSubkey("stickers");
+    if (stickers)
+    {
+        info.m_stickerSlotCount = static_cast<uint32_t>(stickers->Subkeys().size());
+    }
 
     const KeyValue *attributes = itemKey.GetSubkey("attributes");
     if (attributes)

@@ -97,6 +97,13 @@ enum class AttributeDefIndex : uint32_t
     CasketModificationDate = 271,
     CasketIdLow = 272,
     CasketIdHigh = 273,
+
+    // souvenir packages (verify against the attributes block of your items_game)
+    TournamentEventId = 137,
+    TournamentEventStageId = 138,
+    TournamentEventTeam0Id = 139,
+    TournamentEventTeam1Id = 140,
+    TournamentMvpAccountId = 223,
 };
 
 // not really item schema!!! it does have these defs, but out of date
