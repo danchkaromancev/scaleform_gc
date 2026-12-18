@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "feature" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "feature" ]
 
 jobs:
   build:
@@ -78,7 +78,7 @@ jobs:
     - name: Zip artifacts
       shell: pwsh
       env:
-        OUTNAME: csgo_gc-${{ matrix.os }}.zip
+        OUTNAME: csgo_gc-feature-${{ matrix.os }}.zip
       run: |
         $out = Join-Path $env:GITHUB_WORKSPACE $env:OUTNAME
         if (Test-Path $out) { Remove-Item $out -Force }
@@ -90,10 +90,10 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: artifact-${{ matrix.os }}
-        path: ${{ github.workspace }}/csgo_gc-${{ matrix.os }}.zip
+        path: ${{ github.workspace }}/csgo_gc-feature-${{ matrix.os }}.zip
 
   publish:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -109,10 +109,15 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
-          TAG=continuous
+          TAG=feature-continuous
+          mkdir -p artifacts
           files=( $(find artifacts -type f -name "*.zip") )
 
-          # schizo check
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No ZIP artifacts were downloaded; refusing to publish an empty release."
+            exit 1
+          fi
+
           if [ ${#files[@]} -gt 0 ]; then
             gh release delete "$TAG" --cleanup-tag --repo "$REPO" --yes || true
 
