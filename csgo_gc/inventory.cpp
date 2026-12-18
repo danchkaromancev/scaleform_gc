@@ -5,6 +5,7 @@
 #include "gc_const.h"
 #include "inventory_messages.h"
 #include "inventory_modify.h"
+#include "operation.h"
 #include "keyvalue.h"
 #include "random.h"
 #include "souvenir.h"
@@ -645,9 +646,15 @@ InventoryChangeMessages Inventory::UseItem(uint64_t itemId)
         return {};
     }
 
+    if (item->DefIndex() == ItemDefIndex::OperationWildfirePass)
+    {
+        return Operation::UseWildfirePass(*this, modify, item);
+    }
+
     if (item->DefIndex() != ItemDefIndex::Spray)
     {
-        assert(false);
+        Platform::Print("UseItem: unsupported item definition {} (item {})\\n",
+            static_cast<uint32_t>(item->DefIndex()), itemId);
         return {};
     }
 

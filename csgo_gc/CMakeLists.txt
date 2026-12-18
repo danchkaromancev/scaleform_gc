@@ -34,6 +34,7 @@ add_library(csgo_gc STATIC
     inventory.cpp
     inventory_editor.cpp
     inventory_modify.cpp
+    operation.cpp
     item.cpp
     item_schema.cpp
     keyvalue.cpp

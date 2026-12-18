@@ -46,6 +46,8 @@ enum class ItemDefIndex : uint32_t
     MusicKit = 1314,
     Spray = 1348,
     SprayPaint = 1349,
+    OperationWildfirePass = 1335,
+    OperationWildfireCoin = 1336,
     Patch = 4609
 };
 
