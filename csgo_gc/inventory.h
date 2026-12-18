@@ -16,6 +16,7 @@ class CMsgSOSingleObject;
 enum EGCItemCustomizationNotification : int;
 
 class InventoryModify;
+class Operation;
 struct InventoryChangeMessages;
 struct SOCacheMessages;
 
@@ -64,6 +65,8 @@ public:
     }
 
 private:
+    friend class Operation;
+
     uint32_t AccountId() const;
 
     // increment version, build messages for the game, send changes to editor and write to file
