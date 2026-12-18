@@ -135,10 +135,39 @@ inline uint64_t ItemToSetKey(ItemDefIndex item, uint32_t kit)
     return (static_cast<uint64_t>(item) << 32) | kit;
 }
 
+// operation missions (quest_definitions) and campaigns (campaign_definitions)
+struct QuestInfo
+{
+    uint32_t m_questId{};
+    uint32_t m_points{ 1 };
+    uint32_t m_operationalPoints{};
+    uint32_t m_xpReward{};
+    std::string m_gameMode;
+    std::string m_map;
+    std::string m_rewardLootList;
+};
+
+struct CampaignNodeInfo
+{
+    uint32_t m_nodeId{};
+    uint32_t m_questId{}; // zero for story only nodes (comics)
+};
+
+struct CampaignInfo
+{
+    uint32_t m_campaignId{};
+    uint32_t m_seasonNumber{};
+    std::vector<CampaignNodeInfo> m_nodes;
+};
+
 class ItemSchema
 {
 public:
     ItemSchema();
+
+    // operations
+    const QuestInfo *GetQuest(uint32_t questId) const;
+    const CampaignInfo *GetCampaign(uint32_t campaignId) const;
 
     AttributeType GetAttributeType(AttributeDefIndex defIndex) const;
 
@@ -188,6 +217,8 @@ private:
     void ParseLootLists(const KeyValue *lootListsKey);
     void ParseRevolvingLootLists(const KeyValue *revolvingLootListsKey);
     void ParseItemSets(const KeyValue *itemSetsKey);
+    void ParseQuests(const KeyValue *questsKey);
+    void ParseCampaigns(const KeyValue *campaignsKey);
 
     bool ParseLootListItem(LootListItem &item, std::string_view name, bool isUnusual);
 
@@ -209,6 +240,9 @@ private:
     StringMap<LootList> m_lootLists;
 
     std::unordered_map<uint32_t, const LootList &> m_revolvingLootLists;
+
+    std::unordered_map<uint32_t, QuestInfo> m_quests;
+    std::unordered_map<uint32_t, CampaignInfo> m_campaigns;
 
     // garbage for arms deal contracts
     std::vector<ItemSet> m_itemSets;

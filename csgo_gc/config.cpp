@@ -50,6 +50,9 @@ void GCConfig::Load()
 
     m_destroyUsedItems = config.GetNumber("destroy_used_items", m_destroyUsedItems);
 
+    m_operationBitBase = config.GetNumber("operation_bit_base", m_operationBitBase);
+    m_operationInstantComplete = config.GetNumber("operation_instant_complete", m_operationInstantComplete);
+
     const KeyValue *rarityWeights = config.GetSubkey("rarity_weights");
     if (rarityWeights)
     {

@@ -239,6 +239,18 @@ ItemSchema::ItemSchema()
         ParseRevolvingLootLists(revolvingLootListsKey);
     }
 
+    const KeyValue *questsKey = itemsGame->GetSubkey("quest_definitions");
+    if (questsKey)
+    {
+        ParseQuests(questsKey);
+    }
+
+    const KeyValue *campaignsKey = itemsGame->GetSubkey("campaign_definitions");
+    if (campaignsKey)
+    {
+        ParseCampaigns(campaignsKey);
+    }
+
     const KeyValue *itemSetsKey = itemsGame->GetSubkey("item_sets");
     if (itemSetsKey)
     {
@@ -1342,4 +1354,73 @@ MusicDefinitionInfo *ItemSchema::MusicDefinitionInfoByName(std::string_view name
     }
 
     return &it->second;
+}
+
+const QuestInfo *ItemSchema::GetQuest(uint32_t questId) const
+{
+    auto it = m_quests.find(questId);
+    return it != m_quests.end() ? &it->second : nullptr;
+}
+
+const CampaignInfo *ItemSchema::GetCampaign(uint32_t campaignId) const
+{
+    auto it = m_campaigns.find(campaignId);
+    return it != m_campaigns.end() ? &it->second : nullptr;
+}
+
+static uint32_t ParseUnsigned(std::string_view string, uint32_t fallback)
+{
+    uint32_t value;
+    return (string.size() && FromString(string, value)) ? value : fallback;
+}
+
+void ItemSchema::ParseQuests(const KeyValue *questsKey)
+{
+    for (const KeyValue &questKey : questsKey->Subkeys())
+    {
+        uint32_t questId;
+        if (!FromString(questKey.Name(), questId) || !questKey.Subkeys().size())
+        {
+            continue;
+        }
+
+        QuestInfo &info = m_quests[questId];
+        info.m_questId = questId;
+        info.m_points = ParseUnsigned(questKey.GetString("points"), 1);
+        info.m_operationalPoints = ParseUnsigned(questKey.GetString("operational_points"), 0);
+        info.m_xpReward = ParseUnsigned(questKey.GetString("xp_reward"), 0);
+        info.m_gameMode = questKey.GetString("gamemode");
+        info.m_map = questKey.GetString("map");
+        info.m_rewardLootList = questKey.GetString("quest_reward");
+    }
+}
+
+void ItemSchema::ParseCampaigns(const KeyValue *campaignsKey)
+{
+    for (const KeyValue &campaignKey : campaignsKey->Subkeys())
+    {
+        uint32_t campaignId;
+        if (!FromString(campaignKey.Name(), campaignId) || !campaignKey.Subkeys().size())
+        {
+            continue;
+        }
+
+        CampaignInfo &info = m_campaigns[campaignId];
+        info.m_campaignId = campaignId;
+        info.m_seasonNumber = ParseUnsigned(campaignKey.GetString("season_number"), 0);
+
+        for (const KeyValue &nodeKey : campaignKey.Subkeys())
+        {
+            // nodes are the numbered blocks, everything else is campaign metadata
+            uint32_t nodeId;
+            if (!nodeKey.Subkeys().size() || !FromString(nodeKey.Name(), nodeId))
+            {
+                continue;
+            }
+
+            CampaignNodeInfo &node = info.m_nodes.emplace_back();
+            node.m_nodeId = nodeId;
+            node.m_questId = ParseUnsigned(nodeKey.GetString("quest_index"), 0);
+        }
+    }
 }

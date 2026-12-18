@@ -111,6 +111,14 @@ void ClientGC::HandleMessage(uint32_t type, const void *data, uint32_t size)
             ClientRequestJoinServerData(messageRead);
             break;
 
+        case k_EMsgGCCStrike15_v2_ClientRequestNewMission:
+            ClientRequestNewMission(messageRead);
+            break;
+
+        case k_EMsgGCCStrike15_v2_ClientRedeemMissionReward:
+            ClientRedeemMissionReward(messageRead);
+            break;
+
         case k_EMsgGCSetItemPositions:
             SetItemPositions(messageRead);
             break;
@@ -225,6 +233,10 @@ void ClientGC::HandleNetMessage(uint64_t steamId, const void *data, uint32_t siz
         {
         case k_EMsgGC_IncrementKillCountAttribute:
             IncrementKillCountAttribute(messageRead);
+            return;
+
+        case k_EMsgGCCStrike15_v2_MatchEndRunRewardDrops:
+            MatchEndQuestUpdate(messageRead);
             return;
         }
     }
@@ -545,6 +557,67 @@ void ClientGC::UseItemRequest(GCMessageRead &messageRead)
 
     InventoryChangeMessages messages = m_inventory.UseItem(message.item_id());
     SendInventoryChangeMessages(messages);
+}
+
+void ClientGC::ClientRequestNewMission(GCMessageRead &messageRead)
+{
+    CMsgGCCstrike15_v2_ClientRequestNewMission message;
+    if (!messageRead.ReadProtobuf(message))
+    {
+        Platform::Print("Parsing CMsgGCCstrike15_v2_ClientRequestNewMission failed, ignoring\n");
+        return;
+    }
+
+    InventoryChangeMessages messages = m_inventory.RequestNewMission(message.campaign_id(), message.mission_id());
+    SendInventoryChangeMessages(messages);
+}
+
+void ClientGC::ClientRedeemMissionReward(GCMessageRead &messageRead)
+{
+    CMsgGCCstrike15_v2_ClientRedeemMissionReward message;
+    if (!messageRead.ReadProtobuf(message))
+    {
+        Platform::Print("Parsing CMsgGCCstrike15_v2_ClientRedeemMissionReward failed, ignoring\n");
+        return;
+    }
+
+    // wildfire has no star store, only seasons from shattered web onwards do
+    Platform::Print("Operation: redeem request campaign {} redeem id {} balance {} cost {} (not implemented)\n",
+        message.campaign_id(), message.redeem_id(), message.redeemable_balance(), message.expected_cost());
+}
+
+void ClientGC::MatchEndQuestUpdate(GCMessageRead &messageRead)
+{
+    CMsgGCCStrike15_v2_MatchEndRunRewardDrops message;
+    if (!messageRead.ReadProtobuf(message))
+    {
+        Platform::Print("Parsing CMsgGCCStrike15_v2_MatchEndRunRewardDrops failed, ignoring\n");
+        return;
+    }
+
+    for (const PlayerQuestData &player : message.match_end_quest_data().player_quest_data())
+    {
+        if (player.quester_account_id() != AccountId())
+        {
+            continue;
+        }
+
+        for (const PlayerQuestData::QuestItemData &quest : player.quest_item_data())
+        {
+            Platform::Print("Operation: server reported quest {} normal {} bonus {}\n",
+                quest.quest_id(), quest.quest_normal_points_earned(), quest.quest_bonus_points_earned());
+
+            if (quest.quest_normal_points_earned() <= 0)
+            {
+                continue;
+            }
+
+            InventoryChangeMessages messages = m_inventory.ReportMissionProgress(
+                quest.quest_id(),
+                static_cast<uint32_t>(quest.quest_normal_points_earned()));
+            SendInventoryChangeMessages(messages);
+        }
+    }
 }
 
 static void AddressString(uint32_t ip, uint32_t port, char *buffer, size_t bufferSize)

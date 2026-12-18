@@ -25,6 +25,14 @@
 // remove keys, cases, stickers, etc. after they've been used
 "destroy_used_items"	"1"
 
+// operation wildfire missions (journal on the main menu)
+// a completed campaign node sets the bit (1 << (node id - operation_bit_base)) on the coin.
+// if finished missions don't show up in the journal after a restart, try the other value (0 or 1)
+"operation_bit_base"	"1"
+
+// finish missions as soon as they are started. only for testing the journal without playing
+"operation_instant_complete"	"0"
+
 // steam related options
 
 // specifies what app id to use for the game. csgo/steam.inf is automatically modified if necessary, and the SteamAppId

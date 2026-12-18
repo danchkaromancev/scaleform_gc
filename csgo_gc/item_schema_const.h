@@ -46,8 +46,11 @@ enum class ItemDefIndex : uint32_t
     MusicKit = 1314,
     Spray = 1348,
     SprayPaint = 1349,
+    OperationQuest = 1306,
     OperationWildfirePass = 1335,
-    OperationWildfireCoin = 1336,
+    OperationWildfireCoin = 1336, // bronze
+    OperationWildfireCoinSilver = 1337,
+    OperationWildfireCoinGold = 1338,
     Patch = 4609
 };
 
@@ -89,8 +92,22 @@ enum class AttributeDefIndex : uint32_t
     StickerScale5 = 135,
     StickerRotation5 = 136,
 
+    SeasonAccess = 71,
+
     MusicId = 166,
     QuestId = 168,
+    QuestPointsRemaining = 169,
+    QuestsComplete = 171,
+    CampaignId = 184,
+    OperationPoints = 188,
+    OperationBonusPoints = 220,
+
+    // Operation Wildfire (season 6): campaign 7 = Wildfire, campaign 8 = Gemini.
+    // indexes taken from the items_game attributes block of build 1.35.2.1
+    Campaign7CompletionBitfield = 224,
+    Campaign7LastCompletedQuest = 225,
+    Campaign8CompletionBitfield = 226,
+    Campaign8LastCompletedQuest = 227,
 
     SpraysRemaining = 232,
     SprayTintId = 233,

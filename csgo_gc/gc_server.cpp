@@ -93,6 +93,10 @@ void ServerGC::HandleMessage(uint32_t type, const void *data, uint32_t size)
             IncrementKillCountAttribute(messageRead);
             break;
 
+        case k_EMsgGCCStrike15_v2_MatchEndRunRewardDrops:
+            MatchEndRunRewardDrops(messageRead);
+            break;
+
         default:
             Platform::Print("ServerGC::HandleMessage: unhandled protobuf message {})\n",
                 MessageName(messageRead.TypeUnmasked()));
@@ -414,6 +418,27 @@ void ServerGC::SendServerWelcome()
     PostToHost(HostEvent::Message, typeMasked, std::move(write).TakeBuffer());
 
     m_sentWelcome = true;
+}
+
+void ServerGC::MatchEndRunRewardDrops(GCMessageRead &messageRead)
+{
+    CMsgGCCStrike15_v2_MatchEndRunRewardDrops message;
+    if (!messageRead.ReadProtobuf(message))
+    {
+        Platform::Print("Parsing CMsgGCCStrike15_v2_MatchEndRunRewardDrops failed, ignoring\n");
+        return;
+    }
+
+    // operation mission progress, each player's gc gets a copy and picks out its own entries
+    for (const PlayerQuestData &player : message.match_end_quest_data().player_quest_data())
+    {
+        Platform::Print("Operation: match end quest data for {} ({} quests)\n",
+            player.quester_account_id(), player.quest_item_data_size());
+
+        GCMessageWrite messageWrite{ k_EMsgGCCStrike15_v2_MatchEndRunRewardDrops, message };
+        CSteamID playerId{ player.quester_account_id(), k_EUniversePublic, k_EAccountTypeIndividual };
+        SendMessageToClient(playerId.ConvertToUint64(), std::move(messageWrite).TakeBuffer());
+    }
 }
 
 void ServerGC::IncrementKillCountAttribute(GCMessageRead &messageRead)

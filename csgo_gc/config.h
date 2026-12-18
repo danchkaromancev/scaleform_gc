@@ -44,6 +44,13 @@ public:
 
     bool m_destroyUsedItems{ true };
 
+    // operation missions: bit for a completed campaign node is (1 << (node id - base)).
+    // if the journal doesn't mark finished missions, try the other value (0 or 1)
+    int m_operationBitBase{ 1 };
+
+    // complete missions the moment they are started (for testing without a server reporting progress)
+    bool m_operationInstantComplete{ false };
+
     bool m_vacBanned{ false };
     int m_commendedFriendly{ 0 };
     int m_commendedTeaching{ 0 };

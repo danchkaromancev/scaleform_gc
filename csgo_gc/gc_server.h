@@ -39,6 +39,7 @@ private:
     void SendMessageToClient(uint64_t steamId, std::vector<uint8_t> &&buffer);
     void SendServerWelcome();
     void IncrementKillCountAttribute(GCMessageRead &messageRead);
+    void MatchEndRunRewardDrops(GCMessageRead &messageRead);
 
     bool m_sentWelcome{};
     std::unordered_map<uint64_t, GCClientState> m_clients;

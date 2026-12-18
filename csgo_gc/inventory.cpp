@@ -636,6 +636,35 @@ InventoryChangeMessages Inventory::RemoveItem(uint64_t itemId)
     return FinishChanges(modify);
 }
 
+InventoryChangeMessages Inventory::RequestNewMission(uint32_t campaignId, uint32_t missionId)
+{
+    InventoryModify modify;
+    InventoryChangeMessages messages = Operation::RequestNewMission(*this, modify, campaignId, missionId);
+
+    // nothing changed on the early out paths, finish so the modify object is not left dangling
+    if (!modify.m_finished)
+    {
+        assert(!modify.HasChanges());
+        modify.m_finished = true;
+    }
+
+    return messages;
+}
+
+InventoryChangeMessages Inventory::ReportMissionProgress(uint64_t questRef, uint32_t points)
+{
+    InventoryModify modify;
+    InventoryChangeMessages messages = Operation::ReportMissionProgress(*this, modify, questRef, points);
+
+    if (!modify.m_finished)
+    {
+        assert(!modify.HasChanges());
+        modify.m_finished = true;
+    }
+
+    return messages;
+}
+
 InventoryChangeMessages Inventory::UseItem(uint64_t itemId)
 {
     InventoryModify modify;
