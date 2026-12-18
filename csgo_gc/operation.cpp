@@ -55,8 +55,22 @@ ItemDefIndex CoinForStars(uint32_t stars)
 
 // the coin needs these to exist or the journal has nothing to show, the real gc
 // generates them ("force_gc_to_generate" in the schema)
-void EnsureCoinAttributes(InventoryModify &modify, Item &coin)
+void EnsureCoinAttributes(const ItemSchema &schema, InventoryModify &modify, Item &coin)
 {
+    // everything the schema says the gc has to generate (operation stats, quest id, campaign progress...)
+    // without these the journal shows "Missions Complete N/A" and the campaigns as not owned
+    const ItemInfo *info = schema.GetItemInfo(coin.DefIndex());
+    if (info)
+    {
+        for (const ItemAttributeInfo &attribute : info->m_attributes)
+        {
+            if (attribute.forceGenerate && !coin.HasAttribute(attribute.defIndex))
+            {
+                modify.SetItemAttribute(coin, attribute.defIndex, attribute.value);
+            }
+        }
+    }
+
     const AttributeDefIndex counters[] = {
         AttributeDefIndex::QuestsComplete,
         AttributeDefIndex::OperationPoints,
@@ -104,8 +118,8 @@ InventoryChangeMessages Operation::UseWildfirePass(
     Item &coin = inventory.CreateItem(modify, std::move(coinDesc));
     const uint64_t coinId = coin.FullIdFor(inventory.AccountId());
 
-    // season access comes from the pass/coin prefab, the progress counters are ours to create
-    EnsureCoinAttributes(modify, coin);
+    // season access is static, the progress counters are ours to create
+    EnsureCoinAttributes(inventory.m_itemSchema, modify, coin);
 
     inventory.DestroyItem(modify, pass);
 
@@ -299,7 +313,7 @@ void Operation::CompleteMission(
     const QuestInfo *quest = inventory.m_itemSchema.GetQuest(questId);
     const CampaignInfo *campaign = inventory.m_itemSchema.GetCampaign(campaignId);
 
-    EnsureCoinAttributes(modify, coin);
+    EnsureCoinAttributes(inventory.m_itemSchema, modify, coin);
 
     // mark the node as completed in the campaign progress
     if (campaign)
@@ -356,4 +370,26 @@ void Operation::CompleteMission(
 
     // the mission card goes away, replayable missions can be requested again
     inventory.DestroyItem(modify, &questItem);
+}
+
+// coins that were created without the generated attributes (older builds of this gc, inventory editors)
+void Operation::RepairCoins(Inventory &inventory)
+{
+    InventoryModify modify;
+
+    for (auto &[id, item] : inventory.m_items)
+    {
+        if (IsWildfireCoin(item.DefIndex()))
+        {
+            EnsureCoinAttributes(inventory.m_itemSchema, modify, item);
+        }
+    }
+
+    if (modify.HasChanges())
+    {
+        Platform::Print("Operation: added missing attributes to the Wildfire coin\n");
+    }
+
+    // the client has not subscribed yet so this only saves the inventory
+    inventory.FinishChanges(modify);
 }

@@ -19,6 +19,9 @@ struct ItemAttributeInfo
 {
     AttributeDefIndex defIndex;
     ItemAttributeValue value;
+
+    // "force_gc_to_generate" in the schema: the gc must put this on every instance of the item
+    bool forceGenerate{ false };
 };
 
 class ItemInfo

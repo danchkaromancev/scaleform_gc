@@ -31,6 +31,9 @@ public:
         uint64_t questRef,
         uint32_t points);
 
+    // called when the inventory is loaded
+    static void RepairCoins(Inventory &inventory);
+
 private:
     static Item *FindCoin(Inventory &inventory);
     static Item *FindQuestItem(Inventory &inventory, uint64_t questRef);

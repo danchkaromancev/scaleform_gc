@@ -55,6 +55,7 @@ Inventory::Inventory(uint64_t steamId)
     , m_editor{ m_itemSchema }
 {
     ReadFromFile();
+    Operation::RepairCoins(*this);
 }
 
 Inventory::~Inventory()

@@ -885,6 +885,11 @@ void ItemSchema::ParseItemAttribute(ItemInfo &itemInfo, const KeyValue &attribut
     std::string_view valueString;
     if (attributeKey.Subkeys().size())
     {
+        if (attributeKey.GetString("force_gc_to_generate") == "1")
+        {
+            attribute->forceGenerate = true;
+        }
+
         valueString = attributeKey.GetString("value");
     }
     else
