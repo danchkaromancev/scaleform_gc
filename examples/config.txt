@@ -9,6 +9,8 @@
 "cmd_friendly"	"0"
 "cmd_teaching"	"0"
 "cmd_leader"	"0"
+"player_level"	"1"
+"player_cur_xp"	"0"
 
 // these are the same weights valve uses
 "rarity_weights"
@@ -37,7 +39,7 @@
 
 // specifies what app id to use for the game. csgo/steam.inf is automatically modified if necessary, and the SteamAppId
 // environment variable is set. when using csgo_gc, this is the only thing you need to modify to switch app ids
-"appid_override"	"730" // new csgo appid
+"appid_override"	"4465480" // new csgo appid
 
 // only show servers with the "csgo_gc" tag in the server browser
 "show_csgo_gc_servers_only"	"1"
