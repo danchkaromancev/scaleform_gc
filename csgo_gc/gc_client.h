@@ -45,8 +45,6 @@ private:
     void OnMatchmakingHello();
     void OnRequestInventoryRefresh();
     void AdjustItemEquippedState(GCMessageRead &messageRead);
-    void ClientPlayerDecalSign(GCMessageRead &messageRead);
-    void UseItemRequest(GCMessageRead &messageRead);
     void ClientRequestJoinServerData(GCMessageRead &messageRead);
     void SetItemPositions(GCMessageRead &messageRead);
     void IncrementKillCountAttribute(GCMessageRead &messageRead);

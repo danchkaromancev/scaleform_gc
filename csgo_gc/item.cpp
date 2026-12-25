@@ -365,10 +365,6 @@ void Item::ToEconItemPreviewDataBlock(CEconItemPreviewDataBlock &block, uint32_t
             block.set_questid(attribute.ValueAs<uint32_t>());
             break;
 
-        case AttributeDefIndex::SprayTintId:
-            stickers[0].set_tint_id(attribute.ValueAs<uint32_t>());
-            break;
-
         case AttributeDefIndex::StickerId0:
             stickers[0].set_sticker_id(attribute.ValueAs<uint32_t>());
             break;

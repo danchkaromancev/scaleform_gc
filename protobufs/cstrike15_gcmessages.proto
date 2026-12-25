@@ -1014,28 +1014,6 @@ message CMsgGCCStrike15_GotvSyncPacket {
     optional CEngineGotvSyncPacket data = 1;
 }
 
-message PlayerDecalDigitalSignature {
-    optional bytes signature = 1;
-    optional uint32 accountid = 2;
-    optional uint32 rtime = 3;
-    repeated float endpos = 4;
-    repeated float startpos = 5;
-    repeated float right = 6;
-    optional uint32 tx_defidx = 7;
-    optional int32 entindex = 8;
-    optional uint32 hitbox = 9;
-    optional float creationtime = 10;
-    optional uint32 equipslot = 11;
-    optional uint32 trace_id = 12;
-    repeated float normal = 13;
-    optional uint32 tint_id = 14;
-}
-
-message CMsgGCCStrike15_v2_ClientPlayerDecalSign {
-    optional PlayerDecalDigitalSignature data = 1;
-    optional uint64 itemid = 2;
-}
-
 message CMsgGCCStrike15_v2_BetaEnrollment {
     optional uint32 eresult = 1;
 }
@@ -1315,7 +1293,6 @@ enum ECsgoGCMsg {
     k_EMsgGCCStrike15_v2_GlobalChat_Unsubscribe = 9182;
     k_EMsgGCCStrike15_v2_ClientAuthKeyCode = 9183;
     k_EMsgGCCStrike15_v2_GotvSyncPacket = 9184;
-    k_EMsgGCCStrike15_v2_ClientPlayerDecalSign = 9185;
     k_EMsgGCCStrike15_v2_ClientLogonFatalError = 9187;
     k_EMsgGCCStrike15_v2_ClientPollState = 9188;
     k_EMsgGCCStrike15_v2_Party_Register = 9189;

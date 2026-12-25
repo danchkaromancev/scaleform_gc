@@ -261,49 +261,6 @@ static void CopyToReadOnly(void *dest, const void *src, size_t size, int oldFlag
     assert(result == 0);
 }
 
-bool PatchGraffitiPublicKey(std::string_view moduleName, const void *original, const void *replacement, size_t size)
-{
-    std::string actualModuleName;
-
-#if defined(__APPLE__)
-    actualModuleName.assign(moduleName);
-    actualModuleName.append(".dylib");
-
-    ModuleInfo moduleInfo;
-    if (!GetModuleInfo(actualModuleName, moduleInfo))
-    {
-        return false;
-    }
-#else
-    // try client library first
-    actualModuleName.assign(moduleName);
-    actualModuleName.append("_client.so");
-
-    ModuleInfo moduleInfo;
-    if (!GetModuleInfo(actualModuleName, moduleInfo))
-    {
-        // try server library
-        actualModuleName.assign(moduleName);
-        actualModuleName.append(".so");
-
-        if (!GetModuleInfo(actualModuleName, moduleInfo))
-        {
-            return false;
-        }
-    }
-#endif
-
-    void *address = memmem(moduleInfo.baseAddress, moduleInfo.size, original, size);
-    if (!address)
-    {
-        return false;
-    }
-
-    CopyToReadOnly(address, replacement, size, PROT_READ);
-    return true;
-}
-
-// FIXME: generalize and use for graffiti public key as well
 #if defined(__APPLE__)
 static bool GetModuleCodeSection(mach_header_64 *header, intptr_t slide, uint8_t **pstart, uint8_t **pend)
 {

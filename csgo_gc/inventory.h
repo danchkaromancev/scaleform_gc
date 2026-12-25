@@ -40,7 +40,6 @@ public:
 
     InventoryChangeMessages EquipItem(uint64_t itemId, uint32_t classId, uint32_t slotId);
     InventoryChangeMessages RemoveItem(uint64_t itemId);
-    InventoryChangeMessages UseItem(uint64_t itemId);
     InventoryChangeMessages UnlockCrate(uint64_t crateId, uint64_t keyId);
     InventoryChangeMessages ApplySticker(const CMsgApplySticker &message);
     InventoryChangeMessages ScrapeSticker(const CMsgApplySticker &message);

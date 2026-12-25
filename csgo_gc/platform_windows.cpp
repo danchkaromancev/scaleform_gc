@@ -114,41 +114,6 @@ static void *Q_memmem(const void *_haystack, size_t haystack_len, const void *_n
     return NULL;
 }
 
-bool PatchGraffitiPublicKey(std::string_view moduleName, const void *original, const void *replacement, size_t size)
-{
-    std::string actualModuleName;
-    actualModuleName.assign(moduleName);
-    actualModuleName.append(".dll");
-
-    HMODULE module = GetModuleHandleA(actualModuleName.c_str());
-    if (!module)
-    {
-        return false;
-    }
-
-    LPBYTE moduleBase = reinterpret_cast<LPBYTE>(module);
-    PIMAGE_DOS_HEADER dosHeader = reinterpret_cast<PIMAGE_DOS_HEADER>(moduleBase);
-    PIMAGE_NT_HEADERS ntHeaders = reinterpret_cast<PIMAGE_NT_HEADERS>(moduleBase + dosHeader->e_lfanew);
-    DWORD moduleSize = ntHeaders->OptionalHeader.SizeOfImage;
-
-    void *address = Q_memmem(moduleBase, moduleSize, original, size);
-    if (!address)
-    {
-        return false;
-    }
-
-    DWORD oldProtect;
-    if (VirtualProtect(address, size, PAGE_READWRITE, &oldProtect))
-    {
-        memcpy(address, replacement, size);
-        VirtualProtect(address, size, oldProtect, &oldProtect);
-        return true;
-    }
-
-    return false;
-}
-
-// FIXME: generalize and use for graffiti public key as well
 static bool GetCodeSection(HMODULE module, uint8_t **pstart, uint8_t **pend)
 {
     uint8_t *base = reinterpret_cast<uint8_t *>(module);

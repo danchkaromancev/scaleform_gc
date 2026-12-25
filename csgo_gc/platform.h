@@ -33,11 +33,6 @@ void *GetSymbol(void *handle, const char *symbol);
 // set an envar to the specified value even if it's already set
 void SetEnvVar(const char *name, const char *value);
 
-// patch the graffiti public key in the specified module to get sprays working
-// the module name is given in a platform-agnostic format
-// (e.g. on linux pass server as moduleName, and it'll operate on server_client.so)
-bool PatchGraffitiPublicKey(std::string_view moduleName, const void *original, const void *replacement, size_t size);
-
 // returns true if serverbrowser was loaded and we patched it
 bool PatchServerBrowserAppId(uint32_t appId);
 

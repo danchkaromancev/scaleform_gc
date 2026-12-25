@@ -1,6 +1,5 @@
 project(csgo_gc)
 
-find_package(MbedTLS CONFIG REQUIRED)
 find_package(Protobuf CONFIG REQUIRED)
 find_package(libwebsockets CONFIG REQUIRED)
 
@@ -30,7 +29,6 @@ add_library(csgo_gc STATIC
     gc_message.cpp
     gc_server.cpp
     gc_shared.cpp
-    graffiti.cpp
     inventory.cpp
     inventory_editor.cpp
     inventory_modify.cpp
@@ -87,7 +85,6 @@ protobuf_generate(
 source_group("Protobufs" REGULAR_EXPRESSION "\\.pb\\.(cc|h)$")
 
 target_link_libraries(csgo_gc PRIVATE
-    MbedTLS::mbedcrypto
     protobuf::libprotobuf-lite
     funchook-static
     steam_api

@@ -386,18 +386,6 @@ bool ItemSchema::ItemDescForLootListItem(
             AttributeDefIndex::StickerId0,
             lootListItem.kitDefIndex);
     }
-    else if (lootListItem.type == LootListItemSpray)
-    {
-        desc.attributes.emplace_back(
-            AttributeDefIndex::StickerId0,
-            lootListItem.kitDefIndex);
-
-        // add AttributeSpraysRemaining when it's unsealed (mikkotodo how does the real gc do this)
-
-        desc.attributes.emplace_back(
-            AttributeDefIndex::SprayTintId,
-            Random::Uint32(FromEnum(GraffitiTint::Min), FromEnum(GraffitiTint::Max)));
-    }
     else if (lootListItem.type == LootListItemMusicKit)
     {
         desc.attributes.emplace_back(
@@ -1027,7 +1015,6 @@ static LootListItemType LootListItemTypeFromName(std::string_view name, std::str
 
     const std::pair<std::string_view, LootListItemType> mapNames[] = {
         { "sticker", LootListItemSticker },
-        { "spray", LootListItemSpray },
         { "patch", LootListItemPatch },
         { "musickit", LootListItemMusicKit }
     };
@@ -1165,7 +1152,7 @@ bool ItemSchema::ParseLootListItem(LootListItem &item, std::string_view name, bo
     {
         // no attribute
     }
-    else if (item.type == LootListItemSticker || item.type == LootListItemSpray || item.type == LootListItemPatch)
+    else if (item.type == LootListItemSticker || item.type == LootListItemPatch)
     {
         // the attribute is the sticker name
         StickerKitInfo *stickerKitInfo = StickerKitInfoByName(attributeName);

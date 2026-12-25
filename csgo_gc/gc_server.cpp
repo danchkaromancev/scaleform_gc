@@ -3,7 +3,6 @@
 #include "gc_const.h"
 #include "gc_const_csgo.h"
 #include "gc_message.h"
-#include "graffiti.h"
 #include "networking_shared.h"
 
 #include "base_gcmessages.pb.h"
@@ -20,9 +19,6 @@ constexpr int ConnectMessageDelayBase = 5;
 
 ServerGC::ServerGC()
 {
-    // also called from ClientGC's constructor
-    Graffiti::Initialize();
-
     StartThread();
 
     Platform::Print("ServerGC spawned\n");

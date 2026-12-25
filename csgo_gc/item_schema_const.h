@@ -33,19 +33,11 @@ enum class Quality : uint32_t
     Tournament = 12
 };
 
-enum class GraffitiTint : uint32_t
-{
-    Min = 1,
-    Max = 19
-};
-
 enum class ItemDefIndex : uint32_t
 {
     Casket = 1201,
     Sticker = 1209,
     MusicKit = 1314,
-    Spray = 1348,
-    SprayPaint = 1349,
     Patch = 4609
 };
 
@@ -90,9 +82,6 @@ enum class AttributeDefIndex : uint32_t
     MusicId = 166,
     QuestId = 168,
 
-    SpraysRemaining = 232,
-    SprayTintId = 233,
-
     CasketItemsCount = 270,
     CasketModificationDate = 271,
     CasketIdLow = 272,
@@ -106,9 +95,3 @@ enum class AttributeDefIndex : uint32_t
     TournamentMvpAccountId = 223,
 };
 
-// not really item schema!!! it does have these defs, but out of date
-// better location would be gc_const_csgo.h
-enum LoadoutSlot : uint32_t
-{
-    LoadoutSlotGraffiti = 56
-};

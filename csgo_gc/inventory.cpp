@@ -635,40 +635,6 @@ InventoryChangeMessages Inventory::RemoveItem(uint64_t itemId)
     return FinishChanges(modify);
 }
 
-InventoryChangeMessages Inventory::UseItem(uint64_t itemId)
-{
-    InventoryModify modify;
-    Item *item = FindItem(itemId);
-    if (!item)
-    {
-        assert(false);
-        return {};
-    }
-
-    if (item->DefIndex() != ItemDefIndex::Spray)
-    {
-        assert(false);
-        return {};
-    }
-
-    // create an unsealed spray based on the sealed one
-    ItemDesc temp = item->GetDesc();
-    temp.defIndex = ItemDefIndex::SprayPaint;
-    Item &unsealed = CreateItem(modify, std::move(temp));
-    uint64_t unsealedId = unsealed.FullIdFor(AccountId());
-
-    // remove the sealed spray from our inventory
-    DestroyItem(modify, item);
-
-    // equip the new spray, this will also unequip the old one if we had one
-    EquipItem(modify, unsealedId, 0, LoadoutSlotGraffiti);
-
-    // remove this to have unlimited sprays
-    modify.SetItemAttribute(unsealed, AttributeDefIndex::SpraysRemaining, 50u);
-
-    return FinishChanges(modify, k_EGCItemCustomizationNotification_GraffitiUnseal, { unsealedId });
-}
-
 InventoryChangeMessages Inventory::UnlockCrate(uint64_t crateId, uint64_t keyId)
 {
     Item *crate = FindItem(crateId);

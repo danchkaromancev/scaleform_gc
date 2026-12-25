@@ -2,7 +2,6 @@
 #include "gc_client.h"
 #include "config.h"
 #include "gc_message.h"
-#include "graffiti.h"
 #include "inventory_messages.h"
 #include "keyvalue.h"
 #include "networking_shared.h"
@@ -21,9 +20,6 @@ ClientGC::ClientGC(uint64_t steamId)
     : m_steamId{ steamId }
     , m_inventory{ steamId }
 {
-    // also called from ServerGC's constructor
-    Graffiti::Initialize();
-
     StartThread();
 
     Platform::Print("ClientGC spawned for user {}\n", steamId);
@@ -97,14 +93,6 @@ void ClientGC::HandleMessage(uint32_t type, const void *data, uint32_t size)
 
         case k_EMsgGCAdjustItemEquippedState:
             AdjustItemEquippedState(messageRead);
-            break;
-
-        case k_EMsgGCCStrike15_v2_ClientPlayerDecalSign:
-            ClientPlayerDecalSign(messageRead);
-            break;
-
-        case k_EMsgGCUseItemRequest:
-            UseItemRequest(messageRead);
             break;
 
         case k_EMsgGCCStrike15_v2_ClientRequestJoinServerData:
@@ -391,7 +379,7 @@ void ClientGC::BuildMatchmakingHello(CMsgGCCStrike15_v2_MatchmakingGC2ClientHell
     message.mutable_global_stats()->set_main_post_url("");
 
     // bullshit
-    message.mutable_global_stats()->set_required_appid_version(13461);
+    message.mutable_global_stats()->set_required_appid_version(13400);
     message.mutable_global_stats()->set_pricesheet_version(1680057676); // mikkotodo revisit
     message.mutable_global_stats()->set_twitch_streams_version(2);
 
@@ -399,7 +387,7 @@ void ClientGC::BuildMatchmakingHello(CMsgGCCStrike15_v2_MatchmakingGC2ClientHell
     message.mutable_global_stats()->set_active_tournament_eventid(20);
 
     message.mutable_global_stats()->set_active_survey_id(0);
-    message.mutable_global_stats()->set_required_appid_version2(13461); // csgo s2
+    message.mutable_global_stats()->set_required_appid_version2(13400); // csgo s2
 
     message.set_vac_banned(GetConfig().m_vacBanned);
 
@@ -513,37 +501,6 @@ void ClientGC::AdjustItemEquippedState(GCMessageRead &messageRead)
     }
 
     InventoryChangeMessages messages = m_inventory.EquipItem(message.item_id(), message.new_class(), message.new_slot());
-    SendInventoryChangeMessages(messages);
-}
-
-void ClientGC::ClientPlayerDecalSign(GCMessageRead &messageRead)
-{
-    CMsgGCCStrike15_v2_ClientPlayerDecalSign message;
-    if (!messageRead.ReadProtobuf(message))
-    {
-        Platform::Print("Parsing CMsgGCCStrike15_v2_ClientPlayerDecalSign failed, ignoring\n");
-        return;
-    }
-
-    if (!Graffiti::SignMessage(*message.mutable_data()))
-    {
-        Platform::Print("Could not sign graffiti! it won't appear\n");
-        return;
-    }
-
-    SendMessageToGame(false, k_EMsgGCCStrike15_v2_ClientPlayerDecalSign, message);
-}
-
-void ClientGC::UseItemRequest(GCMessageRead &messageRead)
-{
-    CMsgUseItem message;
-    if (!messageRead.ReadProtobuf(message))
-    {
-        Platform::Print("Parsing CMsgUseItem failed, ignoring\n");
-        return;
-    }
-
-    InventoryChangeMessages messages = m_inventory.UseItem(message.item_id());
     SendInventoryChangeMessages(messages);
 }
 
@@ -1083,7 +1040,6 @@ const char *MessageName(uint32_t type)
         HANDLE_MSG(k_EMsgGCCStrike15_v2_GlobalChat_Unsubscribe); // 9182;
         HANDLE_MSG(k_EMsgGCCStrike15_v2_ClientAuthKeyCode); // 9183;
         HANDLE_MSG(k_EMsgGCCStrike15_v2_GotvSyncPacket); // 9184;
-        HANDLE_MSG(k_EMsgGCCStrike15_v2_ClientPlayerDecalSign); // 9185;
         HANDLE_MSG(k_EMsgGCCStrike15_v2_ClientLogonFatalError); // 9187;
         HANDLE_MSG(k_EMsgGCCStrike15_v2_ClientPollState); // 9188;
         HANDLE_MSG(k_EMsgGCCStrike15_v2_Party_Register); // 9189;

@@ -88,7 +88,6 @@ enum LootListItemType
     LootListItemNoAttribute,
     LootListItemPaintable,
     LootListItemSticker,
-    LootListItemSpray,
     LootListItemPatch,
     LootListItemMusicKit,
 };
