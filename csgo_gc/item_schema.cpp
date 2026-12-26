@@ -5,6 +5,7 @@
 #include "item.h"
 #include "keyvalue.h"
 #include "random.h"
+#include <cctype>
 
 constexpr const char *ExtraItemSchemaPath = "csgo_gc/items_extra.txt";
 
@@ -1006,6 +1007,15 @@ static void ParseAttributeAndItemName(std::string_view input, std::string_view &
     assert(attribute.size() && item.size());
 }
 
+// Valve's KeyValues is case insensitive, and older items_game.txt versions
+// have loot list entries like "[kit]Sticker" while the item is called "sticker"
+static bool EqualsIgnoreCase(std::string_view a, std::string_view b)
+{
+    return a.size() == b.size()
+        && std::equal(a.begin(), a.end(), b.begin(), [](unsigned char x, unsigned char y)
+            { return std::tolower(x) == std::tolower(y); });
+}
+
 static LootListItemType LootListItemTypeFromName(std::string_view name, std::string_view attributeName)
 {
     if (attributeName.empty())
@@ -1021,7 +1031,7 @@ static LootListItemType LootListItemTypeFromName(std::string_view name, std::str
 
     for (const auto &pair : mapNames)
     {
-        if (pair.first == name)
+        if (EqualsIgnoreCase(pair.first, name))
         {
             return pair.second;
         }
@@ -1286,7 +1296,7 @@ ItemInfo *ItemSchema::ItemInfoByName(std::string_view name)
     for (auto &pair : m_itemInfo)
     {
         const ItemInfo &info = pair.second;
-        if (info.m_name == name)
+        if (EqualsIgnoreCase(info.m_name, name))
         {
             return &pair.second;
         }
