@@ -330,7 +330,16 @@ bool SouvenirOpening::OpenPackage(const Item &package, ItemDesc &desc)
             }
         }
 
-        if (format == SouvenirFormat::GoldMap)
+        if (eventId == SouvenirTournament::Katowice2014 && eventKit)
+        {
+            // fourth slot: the other gold foil (wolf / wolf skull)
+            std::vector<const StickerKitInfo *> candidates;
+            m_itemSchema.GetTournamentStickerKits(TournamentStickerRole::Event, eventId, 0, candidates);
+            fourthKit = SelectStickerKit(candidates, [eventKit](const StickerKitInfo &kit) {
+                return kit.m_defIndex != eventKit->m_defIndex && kit.m_name.find("_gold_") != std::string::npos;
+            });
+        }
+        else if (format == SouvenirFormat::GoldMap)
         {
             fourthKit = MapStickerKit(m_itemSchema, packageInfo);
         }
